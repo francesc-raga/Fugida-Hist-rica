@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FUGIDA HISTÒRICA · Viatge a través del Temps</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;900&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Llenç principal del joc -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Pantalla d'inici (Menú Principal estil Caràtula GTA + Viatge en el Temps) -->
+  <div id="start-screen">
+    <!-- Fons atmosfèric: textura de pergamí fosc, línies cartogràfiques i astrolabi giratori -->
+    <div class="menu-bg-parchment" aria-hidden="true"></div>
+    <svg class="menu-bg-map" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g stroke="rgba(218,175,92,0.12)" stroke-width="1" fill="none">
+        <line x1="0" y1="140" x2="1200" y2="140" />
+        <line x1="0" y1="350" x2="1200" y2="350" stroke-dasharray="8 8" />
+        <line x1="0" y1="560" x2="1200" y2="560" />
+        <line x1="240" y1="0" x2="240" y2="700" />
+        <line x1="600" y1="0" x2="600" y2="700" stroke-dasharray="8 8" />
+        <line x1="960" y1="0" x2="960" y2="700" />
+        <circle cx="600" cy="350" r="240" stroke-dasharray="4 10" />
+        <circle cx="600" cy="350" r="360" />
+        <path d="M120 90 Q320 260 600 350 T1080 610" stroke="rgba(41,182,246,0.16)" stroke-dasharray="6 6" />
+        <path d="M1080 90 Q860 280 600 350 T120 610" stroke="rgba(255,202,40,0.16)" stroke-dasharray="6 6" />
+      </g>
+    </svg>
+
+    <!-- Astrolabi / Rellotge temporal daurat girant al centre -->
+    <div class="astrolabe-wrap" aria-hidden="true">
+      <svg class="astrolabe-ring outer" viewBox="0 0 400 400">
+        <defs>
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff0a6" />
+            <stop offset="50%" stop-color="#d4a017" />
+            <stop offset="100%" stop-color="#7c5308" />
+          </linearGradient>
+        </defs>
+        <circle cx="200" cy="200" r="186" fill="none" stroke="url(#goldGrad)" stroke-width="4" stroke-dasharray="16 6" />
+        <circle cx="200" cy="200" r="168" fill="none" stroke="url(#goldGrad)" stroke-width="2" opacity="0.7" />
+        <g stroke="url(#goldGrad)" stroke-width="2" opacity="0.65">
+          <line x1="200" y1="14" x2="200" y2="42" />
+          <line x1="200" y1="358" x2="200" y2="386" />
+          <line x1="14" y1="200" x2="42" y2="200" />
+          <line x1="358" y1="200" x2="386" y2="200" />
+          <line x1="68" y1="68" x2="88" y2="88" />
+          <line x1="312" y1="312" x2="332" y2="332" />
+          <line x1="332" y1="68" x2="312" y2="88" />
+          <line x1="88" y1="312" x2="68" y2="332" />
+        </g>
+      </svg>
+      <svg class="astrolabe-ring inner" viewBox="0 0 400 400">
+        <circle cx="200" cy="200" r="126" fill="none" stroke="#29b6f6" stroke-width="2.5" stroke-dasharray="24 12" opacity="0.65" />
+        <circle cx="200" cy="200" r="92" fill="none" stroke="#ffca28" stroke-width="2" opacity="0.7" />
+        <polygon points="200,82 214,186 318,200 214,214 200,318 186,214 82,200 186,186" fill="none" stroke="#ffca28" stroke-width="1.5" opacity="0.55" />
+      </svg>
+      <div class="time-particles">
+        <span class="tp blue" style="--x:18%;--y:24%;--d:4.2s"></span>
+        <span class="tp gold" style="--x:82%;--y:20%;--d:5.1s"></span>
+        <span class="tp blue" style="--x:74%;--y:78%;--d:3.8s"></span>
+        <span class="tp gold" style="--x:24%;--y:74%;--d:4.7s"></span>
+        <span class="tp blue" style="--x:50%;--y:14%;--d:5.6s"></span>
+        <span class="tp gold" style="--x:50%;--y:86%;--d:4.4s"></span>
+        <span class="tp blue" style="--x:12%;--y:52%;--d:6.0s"></span>
+        <span class="tp gold" style="--x:88%;--y:50%;--d:3.9s"></span>
+      </div>
+    </div>
+
+    <!-- Graella asimètrica estil caràtula GTA (5 il·lustracions realistes per època) -->
+    <div class="gta-collage" aria-label="Les 5 etapes històriques">
+      <!-- 1 · PREHISTÒRIA -->
+      <div class="gta-panel panel-pre active-era" data-era="0" title="Clic per començar a la Prehistòria">
+        <img src="img/prehistoria.jpg" alt="Prehistòria: caçador amb llança, cova i mamut" />
+        <span class="panel-tag">I · PREHISTÒRIA</span>
+      </div>
+
+      <!-- 2 · HISTÒRIA ANTIGA -->
+      <div class="gta-panel panel-ant" data-era="1" title="Clic per començar a la Història Antiga">
+        <img src="img/antiga.jpg" alt="Història Antiga: guàrdia egipci davant les piràmides i el Nil" />
+        <span class="panel-tag">II · HISTÒRIA ANTIGA</span>
+      </div>
+
+      <!-- 3 · EDAT MITJANA -->
+      <div class="gta-panel panel-med" data-era="2" title="Clic per començar a l'Edat Mitjana">
+        <img src="img/mitjana.jpg" alt="Edat Mitjana: cavaller amb alabarda davant d'un castell feudal" />
+        <span class="panel-tag">III · EDAT MITJANA</span>
+      </div>
+
+      <!-- 4 · EDAT MODERNA -->
+      <div class="gta-panel panel-mod" data-era="3" title="Clic per començar a l'Edat Moderna">
+        <img src="img/moderna.jpg" alt="Edat Moderna: mosqueter i galió al port renaixentista" />
+        <span class="panel-tag">IV · EDAT MODERNA</span>
+      </div>
+
+      <!-- 5 · EDAT CONTEMPORÀNIA -->
+      <div class="gta-panel panel-con" data-era="4" title="Clic per començar a l'Edat Contemporània">
+        <img src="img/contemporania.jpg" alt="Edat Contemporània: soldat napoleònic, barricada i fàbriques industrials" />
+        <span class="panel-tag">V · EDAT CONTEMPORÀNIA</span>
+      </div>
+    </div>
+
+    <!-- Contingut central del menú (Títol monumental, selector, botó i targeta COM ES JUGA) -->
+    <div class="menu-foreground">
+      <header class="menu-hero">
+        <div class="menu-kicker">ACCIÓ EN MÓN OBERT · 5 ETAPES DE LA HISTÒRIA</div>
+        <h1 class="menu-title" data-text="FUGIDA HISTÒRICA">FUGIDA HISTÒRICA</h1>
+        <p class="menu-subtitle">Viatge a través del Temps</p>
+      </header>
+
+      <div class="menu-actions">
+        <button id="btn-start" class="btn-bronze-gold" type="button">
+          <span class="btn-shine"></span>
+          COMENÇAR PARTIDA
+        </button>
+
+        <div class="era-picker" role="group" aria-label="Selector d'època inicial">
+          <span class="era-picker-label">Època inicial:</span>
+          <div class="era-pills">
+            <button type="button" class="era-pill active" data-era="0">I. Prehistòria</button>
+            <button type="button" class="era-pill" data-era="1">II. Antiga</button>
+            <button type="button" class="era-pill" data-era="2">III. Mitjana</button>
+            <button type="button" class="era-pill" data-era="3">IV. Moderna</button>
+            <button type="button" class="era-pill" data-era="4">V. Contemporània</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Targeta resum de regles ("COM ES JUGA") -->
+      <section class="howto-card" aria-label="Com es juga">
+        <div class="howto-header">COM ES JUGA · <span>WASD / Fletxes: Moure · Shift: Córrer · E: Parlar/Portal · Espai: Aldarull</span></div>
+        <div class="howto-grid">
+          <div class="howto-item">
+            <svg class="howto-icon" viewBox="0 0 40 40" aria-hidden="true">
+              <circle cx="14" cy="20" r="10" fill="none" stroke="#29b6f6" stroke-width="3" />
+              <circle cx="26" cy="20" r="10" fill="none" stroke="#ffca28" stroke-width="3" />
+              <circle cx="14" cy="20" r="3.5" fill="#29b6f6" />
+              <circle cx="26" cy="20" r="3.5" fill="#ffca28" />
+            </svg>
+            <p>Troba les <strong>25 relíquies</strong> (respon sobre cadascuna per recollir-la) i viatja pels portals <strong>blau</strong> i <strong>daurat</strong>.</p>
+          </div>
+          <div class="howto-item">
+            <svg class="howto-icon" viewBox="0 0 40 40" aria-hidden="true">
+              <polygon points="20,4 24.5,14.5 36,15.5 27,23 29.8,34.5 20,28.5 10.2,34.5 13,23 4,15.5 15.5,14.5" fill="#ffca28" stroke="#ef4444" stroke-width="2" />
+            </svg>
+            <p>Evita les patrulles o puja el teu <strong>nivell de cerca</strong>.</p>
+          </div>
+          <div class="howto-item">
+            <svg class="howto-icon" viewBox="0 0 40 40" aria-hidden="true">
+              <rect x="8" y="6" width="24" height="28" rx="3" fill="none" stroke="#f8e6a0" stroke-width="2.5" />
+              <line x1="13" y1="14" x2="27" y2="14" stroke="#f8e6a0" stroke-width="2.5" />
+              <line x1="13" y1="21" x2="27" y2="21" stroke="#f8e6a0" stroke-width="2.5" />
+              <path d="M14 28 L18 31 L27 24" fill="none" stroke="#4ade80" stroke-width="3" />
+            </svg>
+            <p>Si et detenen, encerta almenys <strong>4 de 5 preguntes històriques</strong> per salvar la vida.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- HUD en partida -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-era-wrap">
+        <span id="hud-era">PREHISTÒRIA</span>
+        <span id="hud-years">c. 2,5 milions aC – 3000 aC</span>
+      </div>
+
+      <div class="hud-center">
+        <div class="wanted-box">
+          <span class="wanted-label">NIVELL DE CERCA</span>
+          <div id="hud-stars"></div>
+        </div>
+        <div class="relic-hud-box">
+          <div class="relic-era-row">
+            <span id="hud-era-relics" class="relic-icons"></span>
+            <span class="relic-era-count">Època: <strong id="hud-era-count">0/5</strong></span>
+          </div>
+          <div class="relic-total-row">
+            Col·lecció Total: <strong id="hud-total-count">0/25</strong>
+          </div>
+        </div>
+        <div class="stat-pill">
+          Detencions: <strong id="hud-arrests">0</strong>
+        </div>
+      </div>
+
+      <div class="compass-bar">
+        <div class="compass-item prev" title="Portal cap a l'etapa anterior">
+          <span id="arrow-prev" class="arrow-icon">➤</span>
+          <div>
+            <div id="name-prev">ANTERIOR</div>
+            <small id="dist-prev">0m</small>
+          </div>
+        </div>
+        <div class="compass-item next" title="Portal cap a l'etapa posterior">
+          <span id="arrow-next" class="arrow-icon">➤</span>
+          <div>
+            <div id="name-next">POSTERIOR</div>
+            <small id="dist-next">0m</small>
+          </div>
+        </div>
+        <button id="btn-music">🔊 Música: SÍ</button>
+      </div>
+    </div>
+
+    <!-- Bàner educatiu de relíquia recollida (4 segons, no pausa el joc) -->
+    <div id="relic-banner" class="hidden">
+      <div id="relic-banner-icon" class="relic-banner-icon">🏺</div>
+      <div class="relic-banner-body">
+        <div class="relic-banner-kicker">RELÍQUIA HISTÒRICA TROBADA!</div>
+        <div id="relic-banner-name" class="relic-banner-name">Nom de la relíquia</div>
+        <div id="relic-banner-desc" class="relic-banner-desc">Descripció educativa...</div>
+      </div>
+    </div>
+
+    <div id="hud-hint">[WASD / Fletxes] Moure · [Shift] Córrer · [E] Parlar / Portal · [Espai] Aldarull</div>
+
+    <div class="minimap-wrap">
+      <canvas id="minimap-canvas" width="210" height="165"></canvas>
+      <div class="minimap-legend">
+        <span><i class="dot cyan"></i>Tu</span>
+        <span><i class="dot red"></i>Guàrdies</span>
+        <span><i class="dot blue"></i>Passat</span>
+        <span><i class="dot gold"></i>Futur</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Judici / Interrogatori -->
+  <div id="trial-modal" class="hidden">
+    <div class="trial-card">
+      <div class="trial-header">
+        <canvas id="trial-portrait" width="112" height="112"></canvas>
+        <div>
+          <div id="trial-court" class="trial-court">TRIBUNAL</div>
+          <div id="trial-era" class="trial-era">ÈPOCA</div>
+          <div id="trial-quote" class="trial-quote">«Quedes detingut!»</div>
+        </div>
+      </div>
+      <div id="trial-progress" class="trial-progress">Pregunta 1 / 5</div>
+      <div id="trial-question" class="trial-question">Pregunta...</div>
+      <div id="trial-options"></div>
+      <div id="trial-feedback" class="trial-feedback"></div>
+    </div>
+  </div>
+
+  <!-- Modal de Pregunta de Relíquia Històrica -->
+  <div id="relic-modal" class="hidden">
+    <div class="relic-modal-card">
+      <div class="relic-modal-header">
+        <div id="relic-q-icon" class="relic-modal-badge">🏺</div>
+        <div>
+          <div class="relic-modal-kicker">RELÍQUIA DESCOBERTA · RESPON PER RECOLLIR-LA</div>
+          <div id="relic-q-name" class="relic-modal-title">Nom de la relíquia</div>
+          <div id="relic-q-era" class="relic-modal-era">Època</div>
+        </div>
+      </div>
+      <div id="relic-q-prompt" class="trial-question">Pregunta sobre la relíquia...</div>
+      <div id="relic-q-options" class="relic-q-options"></div>
+      <div id="relic-q-feedback" class="trial-feedback">Encerta la pregunta per guardar aquesta relíquia a la teva col·lecció!</div>
+    </div>
+  </div>
+
+  <!-- Escena d'execució i Game Over estil GTA -->
+  <div id="exec-overlay" class="hidden">
+    <h2 id="exec-title">SENTÈNCIA</h2>
+    <p id="exec-sub">«Has estat condemnat...»</p>
+    <canvas id="exec-canvas" width="380" height="210"></canvas>
+
+    <div id="wasted-box" class="hidden">
+      <div class="wasted-banner">EXECUTAT</div>
+      <div id="wasted-stats"></div>
+      <button id="btn-restart" class="btn-primary">TORNAR A JUGAR</button>
+    </div>
+  </div>
+
+  <!-- Pantalla de Victòria estil GTA ("MISSIÓ COMPLETADA") -->
+  <div id="victory-overlay" class="hidden">
+    <div class="victory-banner">MISSIÓ COMPLETADA</div>
+    <div class="victory-sub">MESTRE DE LA HISTÒRIA</div>
+    <p class="victory-desc">Has recuperat totes les 25 relíquies a través de les 5 grans etapes de la història!</p>
+    <div class="victory-stats-grid">
+      <div class="vstat-card">
+        <span>TEMPS TOTAL</span>
+        <strong id="vstat-time">00:00</strong>
+      </div>
+      <div class="vstat-card">
+        <span>DETENCIONS SUPERADES</span>
+        <strong id="vstat-arrests">0</strong>
+      </div>
+      <div class="vstat-card">
+        <span>PREGUNTES ENCERTADES</span>
+        <strong id="vstat-correct">0</strong>
+      </div>
+    </div>
+    <button id="btn-victory-restart" class="btn-bronze-gold" type="button">JUGAR UNA NOVA PARTIDA</button>
+  </div>
+
+  <!-- Capa de cinemàtica en vídeo a pantalla completa -->
+  <div id="video-overlay" class="hidden">
+    <video id="era-video" playsinline preload="auto"></video>
+    <button id="btn-skip-video" type="button">Saltar vídeo [Espai]</button>
+  </div>
+
+  <!-- Scripts del joc (100% locals, zero dependències externes) -->
+  <script src="js/questions.js"></script>
+  <script src="js/eras.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/relics.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/trial.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

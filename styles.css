@@ -1,0 +1,1174 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+body {
+  background: #0b0e14;
+  color: #f4f1e6;
+  font-family: 'Courier New', Courier, monospace;
+  overflow: hidden;
+  width: 100vw;
+  height: 100vh;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#game-canvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* ==================== PANTALLA D'INICI (CARÀTULA GTA + TEMPS) ==================== */
+#start-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0d0a08;
+}
+
+/* Fons de pergamí fosc envellit i textura */
+.menu-bg-parchment {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(64, 44, 22, 0.55) 0%, rgba(16, 12, 10, 0.92) 65%, #070606 100%),
+    repeating-linear-gradient(45deg, rgba(212, 168, 84, 0.03) 0 2px, transparent 2px 14px);
+}
+
+.menu-bg-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Astrolabi / Rellotge temporal daurat giratori */
+.astrolabe-wrap {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(640px, 86vmin);
+  height: min(640px, 86vmin);
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 0 26px rgba(255, 202, 40, 0.35));
+}
+
+.astrolabe-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.astrolabe-ring.outer {
+  animation: spinCW 54s linear infinite;
+}
+
+.astrolabe-ring.inner {
+  animation: spinCCW 32s linear infinite;
+}
+
+.time-particles {
+  position: absolute;
+  inset: 0;
+}
+
+.tp {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  animation: floatSpark var(--d) ease-in-out infinite;
+}
+
+.tp.blue {
+  background: #38bdf8;
+  box-shadow: 0 0 14px 4px rgba(41, 182, 246, 0.85);
+}
+
+.tp.gold {
+  background: #fde047;
+  box-shadow: 0 0 14px 4px rgba(255, 202, 40, 0.85);
+}
+
+@keyframes spinCW {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spinCCW {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes floatSpark {
+  0%, 100% { transform: translate(0, 0) scale(0.8); opacity: 0.45; }
+  50% { transform: translate(8px, -14px) scale(1.35); opacity: 1; }
+}
+
+/* Collage asimètric de 5 vinyetes estil caràtula GTA */
+.gta-collage {
+  position: absolute;
+  inset: 14px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1.15fr 0.95fr 1.1fr 0.95fr 1.15fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 10px;
+  filter: saturate(1.12);
+}
+
+.gta-collage::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  background: radial-gradient(circle at 50% 48%, rgba(8, 7, 10, 0.82) 0%, rgba(8, 7, 10, 0.52) 48%, rgba(8, 7, 10, 0.28) 100%);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.gta-panel {
+  position: relative;
+  overflow: hidden;
+  border: 6px solid #000;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.95);
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.25s ease, border-color 0.25s ease, z-index 0s;
+}
+
+.gta-panel svg,
+.gta-panel img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 25%;
+  transition: transform 0.35s ease;
+}
+
+/* Disposició asimètrica dels 5 panells */
+.panel-pre { grid-column: 1 / 2; grid-row: 1 / 3; }
+.panel-ant { grid-column: 2 / 4; grid-row: 1 / 2; }
+.panel-med { grid-column: 4 / 5; grid-row: 1 / 2; }
+.panel-mod { grid-column: 2 / 3; grid-row: 2 / 3; }
+.panel-con { grid-column: 3 / 6; grid-row: 2 / 3; }
+/* Ajust fi perquè el panell 3 (Edat Mitjana) arribi a la cantonada superior dreta */
+.panel-med { grid-column: 4 / 6; grid-row: 1 / 2; }
+.panel-mod { grid-column: 2 / 4; grid-row: 2 / 3; }
+.panel-con { grid-column: 4 / 6; grid-row: 2 / 3; }
+
+.gta-panel:hover {
+  transform: scale(1.035);
+  filter: brightness(1.22) contrast(1.08);
+  border-color: #ffca28;
+  z-index: 8;
+}
+
+.gta-panel:hover svg,
+.gta-panel:hover img {
+  transform: scale(1.06);
+}
+
+.gta-panel.active-era {
+  border-color: #ffca28;
+  box-shadow: 0 0 0 2px #000, 0 0 24px rgba(255, 202, 40, 0.55);
+}
+
+.panel-tag {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  font-family: 'Cinzel', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  background: rgba(16, 10, 6, 0.88);
+  color: #fde68a;
+  border: 2px solid #000;
+  border-left: 4px solid #d4a017;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* Primer pla del menú amb tipografia de pergamí històric */
+.menu-foreground {
+  position: relative;
+  z-index: 10;
+  width: min(940px, 94vw);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26px 16px 20px;
+  pointer-events: none;
+  font-family: 'IM Fell English', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+}
+
+.menu-hero {
+  text-align: center;
+  margin-top: 6px;
+}
+
+.menu-kicker {
+  display: inline-block;
+  font-family: 'Cinzel', 'Palatino Linotype', Georgia, serif;
+  background: linear-gradient(180deg, #8b1d1d 0%, #5c1010 100%);
+  color: #fef3c7;
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.8px;
+  padding: 5px 16px;
+  margin-bottom: 10px;
+}
+
+/* Títol monumental estil pergamí/manuscrit + contorn negre GTA */
+.menu-title {
+  font-family: 'Cinzel Decorative', 'Cinzel', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  font-weight: 900;
+  font-size: clamp(38px, 6.2vw, 74px);
+  line-height: 1.02;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff9d6 0%, #f5d061 36%, #c88a1e 72%, #6e3f05 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 2.5px #140b03;
+  filter: drop-shadow(0 5px 0 #000) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.95));
+  margin-bottom: 8px;
+}
+
+.menu-subtitle {
+  display: inline-block;
+  font-family: 'IM Fell English', 'Palatino Linotype', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(19px, 2.5vw, 28px);
+  font-weight: normal;
+  letter-spacing: 2.2px;
+  color: #f8ecd1;
+  background: linear-gradient(90deg, transparent, rgba(16, 10, 5, 0.86) 18%, rgba(16, 10, 5, 0.86) 82%, transparent);
+  padding: 5px 38px;
+  text-shadow: 0 2px 12px rgba(212, 160, 23, 0.7), 2px 2px 0 #000;
+}
+
+/* Zona central d'accions */
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  pointer-events: auto;
+}
+
+/* Botó principal placa de bronze/or amb tipografia de pergamí */
+.btn-bronze-gold {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f7df94 0%, #c98c24 48%, #854f0b 100%);
+  color: #160c03;
+  border: 4px solid #000;
+  outline: 2px solid rgba(255, 224, 130, 0.72);
+  padding: 15px 44px;
+  font-family: 'Cinzel', 'Palatino Linotype', Georgia, serif;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #000, 0 0 28px rgba(255, 202, 40, 0.55);
+  text-shadow: 0 1px 0 rgba(255, 245, 200, 0.75);
+  animation: goldPulse 2.4s ease-in-out infinite;
+  transition: transform 0.1s ease, filter 0.15s ease;
+}
+
+.btn-bronze-gold:hover {
+  filter: brightness(1.14);
+  transform: scale(1.04);
+}
+
+.btn-bronze-gold:active {
+  transform: translateY(3px) scale(0.99);
+  box-shadow: 0 3px 0 #000, 0 0 18px rgba(255, 202, 40, 0.4);
+}
+
+.btn-shine {
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+  animation: sheenSweep 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes goldPulse {
+  0%, 100% { box-shadow: 0 6px 0 #000, 0 0 22px rgba(255, 202, 40, 0.45); }
+  50% { box-shadow: 0 6px 0 #000, 0 0 42px rgba(255, 202, 40, 0.9); }
+}
+
+@keyframes sheenSweep {
+  0%, 55% { left: -80%; }
+  100% { left: 140%; }
+}
+
+/* Selector d'època inicial */
+.era-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(10, 12, 18, 0.86);
+  border: 2px solid rgba(255, 202, 40, 0.45);
+  padding: 8px 14px;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85);
+}
+
+.era-picker-label {
+  font-family: 'Cinzel', 'Palatino Linotype', Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fde68a;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+}
+
+.era-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.era-pill {
+  background: rgba(248, 236, 209, 0.08);
+  color: #f4ebd8;
+  border: 1.5px solid rgba(212, 160, 23, 0.35);
+  padding: 5px 11px;
+  font-family: 'Cinzel', 'Palatino Linotype', Georgia, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.era-pill:hover {
+  background: rgba(255, 202, 40, 0.22);
+  border-color: #ffca28;
+}
+
+.era-pill.active {
+  background: linear-gradient(180deg, #f7df94 0%, #c98c24 100%);
+  color: #160c03;
+  border-color: #000;
+}
+
+/* Targeta resum COM ES JUGA amb estètica de pergamí fosc */
+.howto-card {
+  width: 100%;
+  background: linear-gradient(180deg, rgba(24, 17, 10, 0.9) 0%, rgba(12, 9, 6, 0.94) 100%);
+  backdrop-filter: blur(6px);
+  border: 3px solid #000;
+  outline: 1.5px solid rgba(212, 160, 23, 0.55);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.85), inset 0 0 24px rgba(212, 160, 23, 0.08);
+  padding: 13px 20px;
+  pointer-events: auto;
+}
+
+.howto-header {
+  font-family: 'Cinzel', 'Palatino Linotype', Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f5d061;
+  letter-spacing: 1.8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(212, 160, 23, 0.32);
+  padding-bottom: 6px;
+}
+
+.howto-header span {
+  font-family: 'IM Fell English', 'Palatino Linotype', Georgia, serif;
+  font-style: italic;
+  color: #e6dac3;
+  font-weight: normal;
+  letter-spacing: 0.4px;
+  font-size: 13px;
+}
+
+.howto-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.howto-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'IM Fell English', 'Palatino Linotype', Georgia, serif;
+  font-size: 14.5px;
+  line-height: 1.38;
+  color: #f4ebd8;
+}
+
+.howto-item strong {
+  color: #fde047;
+}
+
+.howto-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 820px) {
+  .gta-collage {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(3, 1fr);
+  }
+  .panel-pre { grid-column: 1 / 2; grid-row: 1 / 2; }
+  .panel-ant { grid-column: 2 / 3; grid-row: 1 / 2; }
+  .panel-med { grid-column: 1 / 2; grid-row: 2 / 3; }
+  .panel-mod { grid-column: 2 / 3; grid-row: 2 / 3; }
+  .panel-con { grid-column: 1 / 3; grid-row: 3 / 4; }
+  .howto-grid { grid-template-columns: 1fr; gap: 8px; }
+  .howto-header span { display: block; margin-top: 3px; }
+}
+
+.btn-primary {
+  background: #ffca28;
+  color: #111;
+  border: none;
+  padding: 14px 36px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #b28704;
+  transition: transform 0.08s;
+}
+
+.btn-primary:hover {
+  background: #ffd54f;
+}
+
+.btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #b28704;
+}
+
+/* ==================== HUD SUPERIOR I BRÚIXOLA ==================== */
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: rgba(10, 13, 20, 0.88);
+  border-bottom: 2px solid #ffca28;
+  padding: 8px 16px;
+  pointer-events: auto;
+}
+
+.hud-era-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+#hud-era {
+  font-size: 18px;
+  font-weight: bold;
+  color: #ffca28;
+  letter-spacing: 1.5px;
+}
+
+#hud-years {
+  font-size: 11px;
+  color: #b0bec5;
+}
+
+.hud-center {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.wanted-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wanted-label {
+  font-size: 10px;
+  color: #ef9a9a;
+  letter-spacing: 1px;
+}
+
+#hud-stars {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.star {
+  color: #374151;
+  margin: 0 1px;
+}
+
+.star.on {
+  color: #ffca28;
+  text-shadow: 0 0 8px #ff5722;
+}
+
+.stat-pill {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.stat-pill strong {
+  color: #4fc3f7;
+  font-size: 15px;
+}
+
+.compass-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.compass-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.compass-item.prev { border-color: #29b6f6; color: #81d4fa; }
+.compass-item.next { border-color: #ffca28; color: #ffe082; }
+
+.arrow-icon {
+  display: inline-block;
+  font-size: 15px;
+  font-weight: bold;
+  transition: transform 0.08s linear;
+}
+
+#btn-music {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#btn-music:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Barra inferior de pistes */
+#hud-hint {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  background: rgba(10, 13, 20, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 8px 14px;
+  font-size: 12px;
+  color: #e2e8f0;
+  max-width: 62vw;
+}
+
+/* Minimapa */
+.minimap-wrap {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  background: rgba(10, 13, 20, 0.92);
+  border: 2px solid #ffca28;
+  padding: 6px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+}
+
+#minimap-canvas {
+  display: block;
+  width: 210px;
+  height: 165px;
+  border-radius: 3px;
+}
+
+.minimap-legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  margin-top: 4px;
+  color: #cbd5e1;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 3px;
+}
+.dot.red { background: #ff3b30; }
+.dot.blue { background: #29b6f6; }
+.dot.gold { background: #ffca28; }
+.dot.cyan { background: #00e5ff; }
+
+/* ==================== MODAL DE JUDICI / INTERROGATORI ==================== */
+#trial-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(5, 7, 12, 0.84);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.trial-card {
+  max-width: 720px;
+  width: 100%;
+  background: #121622;
+  border: 3px solid #ef5350;
+  box-shadow: 0 0 45px rgba(239, 83, 80, 0.35);
+  padding: 22px 24px;
+}
+
+.trial-header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+}
+
+#trial-portrait {
+  width: 112px;
+  height: 112px;
+  border: 2px solid #ffca28;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.trial-court {
+  font-size: 20px;
+  font-weight: bold;
+  color: #ef5350;
+  letter-spacing: 2px;
+}
+
+.trial-era {
+  font-size: 12px;
+  color: #ffca28;
+  margin-bottom: 6px;
+}
+
+.trial-quote {
+  font-size: 13px;
+  font-style: italic;
+  color: #e2e8f0;
+}
+
+.trial-progress {
+  font-size: 12px;
+  color: #90caf9;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.trial-question {
+  font-size: 17px;
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 14px;
+  line-height: 1.4;
+}
+
+#trial-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.trial-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: #1d2436;
+  color: #f8fafc;
+  border: 2px solid #334155;
+  padding: 12px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.1s, border-color 0.1s;
+}
+
+.trial-opt:hover:not(:disabled) {
+  background: #28334d;
+  border-color: #ffca28;
+}
+
+.trial-opt .opt-key {
+  background: #ffca28;
+  color: #111;
+  font-weight: bold;
+  padding: 2px 7px;
+  flex-shrink: 0;
+}
+
+.trial-opt.correct {
+  background: #1b4332;
+  border-color: #4ade80;
+}
+
+.trial-opt.wrong {
+  background: #4c1d1d;
+  border-color: #f87171;
+}
+
+.trial-feedback {
+  padding: 10px 12px;
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.06);
+  border-left: 4px solid #ffca28;
+}
+.trial-feedback.ok { border-color: #4ade80; color: #bbf7d0; }
+.trial-feedback.bad { border-color: #f87171; color: #fecaca; }
+
+/* ==================== ESCENA D'EXECUCIÓ + GAME OVER EXECUTAT ==================== */
+#exec-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.94);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  text-align: center;
+}
+
+#exec-title {
+  color: #ef5350;
+  font-size: 20px;
+  letter-spacing: 3px;
+}
+
+#exec-sub {
+  color: #cbd5e1;
+  font-size: 14px;
+  font-style: italic;
+}
+
+#exec-canvas {
+  width: min(560px, 92vw);
+  height: auto;
+  border: 2px solid #444;
+  image-rendering: pixelated;
+}
+
+#wasted-box {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 6, 8, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  animation: fadeIn 0.6s ease;
+}
+
+.wasted-banner {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.85);
+  border-top: 3px solid #d32f2f;
+  border-bottom: 3px solid #d32f2f;
+  padding: 22px 0;
+  font-size: 64px;
+  font-weight: bold;
+  letter-spacing: 12px;
+  color: #ef5350;
+  text-shadow: 0 0 24px rgba(239, 83, 80, 0.6), 4px 4px 0 #000;
+}
+
+#wasted-stats {
+  color: #e2e8f0;
+  font-size: 15px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 820px) {
+  .start-grid, #trial-options { grid-template-columns: 1fr; }
+  .compass-bar { display: none; }
+  .wasted-banner { font-size: 42px; letter-spacing: 6px; }
+}
+
+/* ==================== CINEMÀTIQUES EN VÍDEO ==================== */
+#video-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#era-video {
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  background: #000;
+}
+
+#btn-skip-video {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 65;
+  background: rgba(12, 16, 24, 0.88);
+  color: #ffca28;
+  border: 2px solid #ffca28;
+  padding: 12px 22px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+  transition: background 0.12s, color 0.12s, transform 0.08s;
+}
+
+#btn-skip-video:hover {
+  background: #ffca28;
+  color: #111;
+}
+
+#btn-skip-video:active {
+  transform: translateY(2px);
+}
+
+/* ==================== HUD RELÍQUIES I BÀNER EDUCATIU ==================== */
+.relic-hud-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: rgba(255, 202, 40, 0.08);
+  border: 1px solid rgba(255, 202, 40, 0.35);
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+.relic-era-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.relic-icons {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.relic-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  filter: grayscale(1) opacity(0.32);
+  transition: transform 0.2s, filter 0.2s, box-shadow 0.2s;
+}
+
+.relic-slot.found {
+  filter: none;
+  background: rgba(255, 202, 40, 0.22);
+  border-color: #ffca28;
+  box-shadow: 0 0 8px rgba(255, 202, 40, 0.7);
+  transform: scale(1.06);
+}
+
+.relic-era-count strong,
+.relic-total-row strong {
+  color: #fde047;
+}
+
+.relic-total-row {
+  font-size: 10.5px;
+  color: #cbd5e1;
+  text-align: right;
+}
+
+#relic-banner {
+  position: fixed;
+  left: 50%;
+  top: 72px;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: min(580px, 92vw);
+  background: linear-gradient(180deg, rgba(20, 15, 10, 0.95) 0%, rgba(10, 12, 18, 0.96) 100%);
+  border: 2px solid #ffca28;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.8), 0 0 22px rgba(255, 202, 40, 0.35);
+  padding: 12px 18px;
+  pointer-events: none;
+  animation: relicSlideIn 0.25s ease-out;
+}
+
+.relic-banner-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(255, 202, 40, 0.18);
+  border: 2px solid #ffca28;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+  box-shadow: 0 0 14px rgba(255, 202, 40, 0.55);
+}
+
+.relic-banner-kicker {
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #38bdf8;
+  margin-bottom: 2px;
+}
+
+.relic-banner-name {
+  font-family: 'Cinzel', 'Palatino Linotype', Georgia, serif;
+  font-size: 16px;
+  font-weight: 900;
+  color: #fde047;
+  margin-bottom: 2px;
+}
+
+.relic-banner-desc {
+  font-family: 'IM Fell English', 'Palatino Linotype', Georgia, serif;
+  font-size: 14px;
+  color: #f1f5f9;
+  line-height: 1.3;
+}
+
+@keyframes relicSlideIn {
+  from { opacity: 0; transform: translate(-50%, -14px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ==================== PANTALLA DE VICTÒRIA ("MISSIÓ COMPLETADA") ==================== */
+#victory-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: radial-gradient(circle at center, rgba(32, 24, 10, 0.94) 0%, rgba(6, 7, 10, 0.98) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  animation: fadeIn 0.6s ease;
+}
+
+.victory-banner {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.85);
+  border-top: 3px solid #ffca28;
+  border-bottom: 3px solid #ffca28;
+  padding: 18px 12px;
+  font-family: 'Cinzel Decorative', 'Cinzel', Impact, serif;
+  font-size: clamp(32px, 5.5vw, 62px);
+  font-weight: 900;
+  letter-spacing: 6px;
+  background-image: linear-gradient(180deg, #fff9d6 0%, #ffd54f 45%, #c88a1e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 5px 0 #000) drop-shadow(0 0 26px rgba(255, 202, 40, 0.65));
+}
+
+.victory-sub {
+  font-family: 'Cinzel', 'Palatino Linotype', Georgia, serif;
+  font-size: clamp(18px, 2.6vw, 28px);
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: #fde68a;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.victory-desc {
+  font-family: 'IM Fell English', Georgia, serif;
+  font-style: italic;
+  font-size: 18px;
+  color: #e2e8f0;
+  max-width: 560px;
+}
+
+.victory-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(150px, 1fr));
+  gap: 14px;
+  margin: 8px 0 12px;
+  width: min(620px, 92vw);
+}
+
+.vstat-card {
+  background: rgba(255, 202, 40, 0.08);
+  border: 2px solid rgba(255, 202, 40, 0.45);
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vstat-card span {
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  color: #cbd5e1;
+}
+
+.vstat-card strong {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 28px;
+  color: #fde047;
+}
+
+@media (max-width: 700px) {
+  .victory-stats-grid { grid-template-columns: 1fr; }
+}
+
+/* ==================== MODAL DE PREGUNTA DE RELÍQUIA ==================== */
+#relic-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 32;
+  background: rgba(6, 9, 15, 0.86);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.relic-modal-card {
+  max-width: 720px;
+  width: 100%;
+  background: linear-gradient(180deg, #171410 0%, #101521 100%);
+  border: 3px solid #ffca28;
+  box-shadow: 0 0 45px rgba(255, 202, 40, 0.35), inset 0 0 24px rgba(56, 189, 248, 0.08);
+  padding: 22px 24px;
+}
+
+.relic-modal-header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 202, 40, 0.25);
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.relic-modal-badge {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 202, 40, 0.3) 0%, rgba(14, 20, 32, 0.95) 75%);
+  border: 2.5px solid #ffca28;
+  box-shadow: 0 0 20px rgba(255, 202, 40, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  flex-shrink: 0;
+}
+
+.relic-modal-kicker {
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #38bdf8;
+  margin-bottom: 4px;
+}
+
+.relic-modal-title {
+  font-family: 'Cinzel', 'Palatino Linotype', Georgia, serif;
+  font-size: 22px;
+  font-weight: 900;
+  color: #fde047;
+  margin-bottom: 2px;
+}
+
+.relic-modal-era {
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.relic-q-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 820px) {
+  .relic-q-options { grid-template-columns: 1fr; }
+}
